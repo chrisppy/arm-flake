@@ -57,8 +57,7 @@ user's home, so MakeMKV's key is in `/var/lib/arm/.MakeMKV`.
 
 The module builds `handbrake-qsv` with the system's nixpkgs, so it compiles
 HandBrake (not its FFmpeg) after each nixpkgs update. To reuse this flake's
-build instead, set `services.arm.handbrakePackage =
-arm-flake.packages.x86_64-linux.handbrake-qsv`.
+build instead, set `services.arm.handbrakePackage = arm-flake.packages.x86_64-linux.handbrake-qsv`.
 
 ## Working on it
 

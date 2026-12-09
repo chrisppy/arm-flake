@@ -41,10 +41,7 @@ let
       pydvdid = ps.callPackage ./pydvdid.nix { };
       # nixpkgs marks Flask-WTF 1.3 broken until it has WTForms 3.3.
       flask-wtf =
-        if ps.flask-wtf.meta.broken or false then
-          ps.callPackage ./flask-wtf.nix { }
-        else
-          ps.flask-wtf;
+        if ps.flask-wtf.meta.broken or false then ps.callPackage ./flask-wtf.nix { } else ps.flask-wtf;
     in
     with ps;
     [

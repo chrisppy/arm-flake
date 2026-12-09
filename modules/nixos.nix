@@ -29,28 +29,31 @@ let
   # Merges, in order: ARM's template (only when there's no arm.yaml yet), the
   # arm.yaml the web UI saved, settings, then secretsFile. ARM adds any keys
   # a new version introduces itself, from its template, when it loads.
-  setup = pkgs.writers.writePython3 "arm-setup" {
-    libraries = [ pkgs.python3Packages.pyyaml ];
-  } ''
-    import os
-    import shutil
-    import sys
+  setup =
+    pkgs.writers.writePython3 "arm-setup"
+      {
+        libraries = [ pkgs.python3Packages.pyyaml ];
+      }
+      ''
+        import os
+        import shutil
+        import sys
 
-    import yaml
+        import yaml
 
-    config_file, settings_file, secrets_file, template = sys.argv[1:5]
+        config_file, settings_file, secrets_file, template = sys.argv[1:5]
 
-    if not os.path.exists(config_file):
-        shutil.copy(template, config_file)
-    with open(config_file) as f:
-        config = yaml.safe_load(f) or {}
-    for extra in (settings_file, secrets_file):
-        if extra:
-            with open(extra) as f:
-                config.update(yaml.safe_load(f) or {})
-    with open(config_file, "w") as f:
-        yaml.safe_dump(config, f, sort_keys=False)
-  '';
+        if not os.path.exists(config_file):
+            shutil.copy(template, config_file)
+        with open(config_file) as f:
+            config = yaml.safe_load(f) or {}
+        for extra in (settings_file, secrets_file):
+            if extra:
+                with open(extra) as f:
+                    config.update(yaml.safe_load(f) or {})
+        with open(config_file, "w") as f:
+            yaml.safe_dump(config, f, sort_keys=False)
+      '';
 
   setupScript = pkgs.writeShellScript "arm-setup" ''
     set -euo pipefail
