@@ -1,0 +1,34 @@
+{
+  "$declared": {
+    "devfmt": "github:red-oxide/devfmt",
+    "nixpkgs": "github:nixos/nixpkgs/nixos-unstable",
+    "tack": "github:manic-systems/tack"
+  },
+  "devfmt": {
+    "type": "github",
+    "owner": "red-oxide",
+    "repo": "devfmt",
+    "rev": "b9550f40bc3162c13c3136a9d774fe8f4492a5f4",
+    "narHash": "sha256-qZ9M7YgmUTTTne5kWnuFNKGAex+1bnNEsuzZ1u5ycmM=",
+    "lastModified": 1796726741,
+    "public": true
+  },
+  "nixpkgs": {
+    "type": "github",
+    "owner": "nixos",
+    "repo": "nixpkgs",
+    "rev": "f13cc2263db2091fb4650f8029eb334455cbde33",
+    "narHash": "sha256-MUOpxIfAgUwK21CCfOOVW5fUuVQZp0NF0aIqd5iCPYA=",
+    "lastModified": 1796541329,
+    "public": true
+  },
+  "tack": {
+    "type": "github",
+    "owner": "manic-systems",
+    "repo": "tack",
+    "rev": "ddeb38a19587b5054a16ded40305b8984896ba2b",
+    "narHash": "sha256-iadHF9f6yQJQZpzGoK+1jls+yaGDZ/Ob6rpDVsbbH7c=",
+    "lastModified": 1796673811,
+    "public": true
+  }
+}

@@ -1,0 +1,83 @@
+# SPDX-FileCopyrightText: 2026 Chris Palmer <chris@red-oxide.org>
+# SPDX-License-Identifier: MIT
+
+# handbrake-qsv is checked by how it's linked (CI has no GPU, and HandBrake
+# only lists QSV encoders when it finds one). The module runs in a VM, with a
+# stand-in MakeMKV so the checks never build or cache unfree software.
+{ self, ... }:
+{
+  perSystem =
+    {
+      pkgs,
+      lib,
+      config,
+      ...
+    }:
+    {
+      checks = {
+        reuse = pkgs.runCommand "arm-flake-reuse-lint" { nativeBuildInputs = [ pkgs.reuse ]; } ''
+          cd ${self}
+          reuse lint
+          touch $out
+        '';
+      }
+      // lib.optionalAttrs pkgs.stdenv.hostPlatform.isx86_64 {
+        handbrake-qsv =
+          pkgs.runCommand "arm-flake-handbrake-qsv-check"
+            {
+              nativeBuildInputs = [
+                pkgs.binutils
+                config.packages.handbrake-qsv
+              ];
+            }
+            ''
+              readelf -d ${lib.getExe config.packages.handbrake-qsv} | grep -q 'libvpl'
+              # Built with QSV, HandBrake probes for it on start and logs
+              # "qsv: ..." (here: not available). Without, there's no probe.
+              HOME=$TMPDIR HandBrakeCLI --help 2>&1 | grep -q 'qsv: '
+              touch $out
+            '';
+
+        module = pkgs.testers.runNixOSTest {
+          name = "arm";
+          nodes.machine = {
+            imports = [ self.nixosModules.default ];
+            services.arm = {
+              enable = true;
+              package = config.packages.automatic-ripping-machine;
+              makemkvPackage = pkgs.writeShellScriptBin "makemkvcon" "exit 0";
+              settings.METADATA_PROVIDER = "tmdb";
+              secretsFile = "/etc/arm-secrets.yaml";
+              completedDirs.movies = "/srv/Movies";
+            };
+            environment.etc."arm-secrets.yaml".text = "TMDB_API_KEY: secret-key\n";
+            virtualisation.memorySize = 1024;
+          };
+          testScript = ''
+            machine.wait_for_unit("arm-ui.service")
+            machine.wait_for_open_port(8080)
+
+            # The UI is up, and created and migrated its database.
+            machine.succeed("curl -fsSL http://localhost:8080/login | grep -qi 'arm'")
+            machine.succeed("test -s /var/lib/arm/db/arm.db")
+
+            # Settings and secrets landed in arm.yaml, over ARM's template.
+            config = machine.succeed("cat /var/lib/arm/config/arm.yaml")
+            assert "METADATA_PROVIDER: tmdb" in config, config
+            assert "TMDB_API_KEY: secret-key" in config, config
+            assert "/var/lib/arm/media/raw/" in config, config
+            machine.succeed("grep -q '^OUTPUTDIR=\"/var/lib/arm/music/\"' /var/lib/arm/config/abcde.conf")
+
+            # Library folders are symlinks under COMPLETED_PATH.
+            machine.succeed("test \"$(readlink /var/lib/arm/media/completed/movies)\" = /srv/Movies")
+
+            # The ripper imports and reads its config as the arm user.
+            machine.succeed(
+                "su -s /bin/sh arm -c 'ARM_CONFIG_FILE=/var/lib/arm/config/arm.yaml HOME=/var/lib/arm "
+                "${lib.getExe' config.packages.automatic-ripping-machine "arm-ripper"} --help'"
+            )
+          '';
+        };
+      };
+    };
+}

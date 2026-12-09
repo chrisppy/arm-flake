@@ -1,0 +1,24 @@
+# SPDX-FileCopyrightText: 2026 Chris Palmer <chris@red-oxide.org>
+# SPDX-License-Identifier: MIT
+
+# Licensing for files that cannot carry a header. See https://reuse.software.
+# .tack/default.nix is tack's own resolver, written by `tack init` and
+# EUPL-1.2 like the rest of tack; it carries its own SPDX line.
+version = 1
+
+[[annotations]]
+SPDX-FileCopyrightText  = "2026 Chris Palmer <chris@red-oxide.org>"
+SPDX-License-Identifier = "MIT"
+path                    = [".tack/pins.lock.json"]
+
+[[annotations]]
+SPDX-FileCopyrightText  = "2026 Chris Palmer <chris@red-oxide.org>"
+SPDX-License-Identifier = "MIT"
+path                    = [".tack/.gitignore"]
+
+# Written by `tack init`; edits would stop tack from updating it.
+[[annotations]]
+SPDX-FileCopyrightText  = "tack contributors <https://github.com/manic-systems/tack>"
+SPDX-License-Identifier = "EUPL-1.2"
+path                    = [".tack/default.nix"]
+precedence              = "aggregate"
