@@ -62,10 +62,11 @@
             machine.succeed("test -s /var/lib/arm/db/arm.db")
 
             # Settings and secrets landed in arm.yaml, over ARM's template.
+            # (ARM rewrites the file with its comments and quotes strings.)
             config = machine.succeed("cat /var/lib/arm/config/arm.yaml")
-            assert "METADATA_PROVIDER: tmdb" in config, config
-            assert "TMDB_API_KEY: secret-key" in config, config
-            assert "/var/lib/arm/media/raw/" in config, config
+            assert 'METADATA_PROVIDER: "tmdb"' in config, config
+            assert 'TMDB_API_KEY: "secret-key"' in config, config
+            assert 'RAW_PATH: "/var/lib/arm/media/raw/"' in config, config
             machine.succeed("grep -q '^OUTPUTDIR=\"/var/lib/arm/music/\"' /var/lib/arm/config/abcde.conf")
 
             # Library folders are symlinks under COMPLETED_PATH.
