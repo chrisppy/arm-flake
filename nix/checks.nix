@@ -78,11 +78,13 @@
             machine.wait_for_open_port(8080)
 
             # The UI is up, and created and migrated its database.
-            machine.succeed("curl -fsSL http://localhost:8080/login | grep -qi 'arm'")
+            machine.succeed("curl -fsSL -o /tmp/login.html http://localhost:8080/login")
+            machine.succeed("grep -qi 'arm' /tmp/login.html")
             machine.succeed("test -s /var/lib/arm/db/arm.db")
 
             # The settings page (which once asked a missing git for a hash).
-            machine.succeed("curl -fsSL http://localhost:8080/settings | grep -qi 'ripper'")
+            machine.succeed("curl -fsSL -o /tmp/settings.html http://localhost:8080/settings")
+            machine.succeed("grep -qi 'ripper' /tmp/settings.html")
 
             # Settings and secrets landed in arm.yaml, over ARM's template.
             # (ARM rewrites the file with its comments and quotes strings.)
