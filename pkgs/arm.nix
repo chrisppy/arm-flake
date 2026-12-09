@@ -113,6 +113,12 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       --replace-fail '/home/arm/.MakeMKV/settings.conf' '"$SETTINGS_FILE"' \
       --replace-fail 'chown arm:arm "$MAKEMKV_DIR"' ':' \
       --replace-fail 'chown arm:arm "$SETTINGS_FILE"' ':'
+    # ARM logs the git branch and commit it runs from, and crashes when
+    # `git log` has nothing to say. A store path isn't a checkout, so
+    # report the release instead.
+    substituteInPlace arm/ripper/ARMInfo.py \
+      --replace-fail 'git_output = ProcessHandler.arm_subprocess(cmd, True)' \
+                     'git_output = "* ${finalAttrs.version}\n\ncommit release"'
     patchShebangs scripts
   '';
 

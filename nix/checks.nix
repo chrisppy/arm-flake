@@ -13,6 +13,22 @@
       config,
       ...
     }:
+    let
+      arm = config.packages.automatic-ripping-machine;
+      # ARMInfo is the first thing a rip builds; run it as the ripper would.
+      armInfo = pkgs.writeShellScript "arm-info-check" ''
+        cd /var/lib/arm
+        export ARM_CONFIG_FILE=/var/lib/arm/config/arm.yaml HOME=/var/lib/arm
+        export PYTHONPATH=${arm}/share/arm
+        exec ${arm.passthru.python.interpreter} ${pkgs.writeText "arm-info-check.py" ''
+          import arm.config.config as cfg
+          from arm.ripper.ARMInfo import ARMInfo
+
+          info = ARMInfo(cfg.arm_config["INSTALLPATH"], cfg.arm_config["DBFILE"])
+          assert info.git_branch == "${arm.version}", info.git_branch
+        ''}
+      '';
+    in
     {
       checks = {
         reuse = pkgs.runCommand "arm-flake-reuse-lint" { nativeBuildInputs = [ pkgs.reuse ]; } ''
@@ -71,6 +87,10 @@
 
             # Library folders are symlinks under COMPLETED_PATH.
             machine.succeed("test \"$(readlink /var/lib/arm/media/completed/movies)\" = /srv/Movies")
+
+            # What the ripper does first: read its config and the install's
+            # version info (once a `git log` that crashed it).
+            machine.succeed("su -s /bin/sh arm -c ${armInfo}")
 
             # The ripper imports and reads its config as the arm user.
             machine.succeed(
