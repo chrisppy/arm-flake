@@ -13,11 +13,18 @@
   lib,
   handbrake,
   libvpl,
+  libva,
+  libdrm,
 }:
 handbrake.overrideAttrs (old: {
   pname = "handbrake-qsv";
 
-  buildInputs = old.buildInputs ++ [ libvpl ];
+  # QSV on Linux goes through VA-API (libhb includes va/va_drm.h).
+  buildInputs = old.buildInputs ++ [
+    libvpl
+    libva
+    libdrm
+  ];
 
   configureFlags = old.configureFlags ++ [ "--enable-qsv" ];
 
@@ -31,6 +38,8 @@ handbrake.overrideAttrs (old: {
     NIX_LDFLAGS = toString [
       (old.env.NIX_LDFLAGS or "")
       "-lvpl"
+      "-lva"
+      "-lva-drm"
     ];
   };
 
