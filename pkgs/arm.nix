@@ -119,6 +119,11 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     substituteInPlace arm/ripper/ARMInfo.py \
       --replace-fail 'git_output = ProcessHandler.arm_subprocess(cmd, True)' \
                      'git_output = "* ${finalAttrs.version}\n\ncommit release"'
+    # The settings page asks git for the commit hash too, and only expects
+    # git to fail, not to be missing.
+    substituteInPlace arm/ui/utils.py \
+      --replace-fail 'except subprocess.CalledProcessError as e:' \
+                     'except (subprocess.CalledProcessError, OSError) as e:'
     patchShebangs scripts
   '';
 

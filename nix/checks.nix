@@ -62,7 +62,11 @@
               enable = true;
               package = config.packages.automatic-ripping-machine;
               makemkvPackage = pkgs.writeShellScriptBin "makemkvcon" "exit 0";
-              settings.METADATA_PROVIDER = "tmdb";
+              settings = {
+                METADATA_PROVIDER = "tmdb";
+                # So the test can open pages that need a login.
+                DISABLE_LOGIN = true;
+              };
               secretsFile = "/etc/arm-secrets.yaml";
               completedDirs.movies = "/srv/Movies";
             };
@@ -76,6 +80,9 @@
             # The UI is up, and created and migrated its database.
             machine.succeed("curl -fsSL http://localhost:8080/login | grep -qi 'arm'")
             machine.succeed("test -s /var/lib/arm/db/arm.db")
+
+            # The settings page (which once asked a missing git for a hash).
+            machine.succeed("curl -fsSL http://localhost:8080/settings | grep -qi 'ripper'")
 
             # Settings and secrets landed in arm.yaml, over ARM's template.
             # (ARM rewrites the file with its comments and quotes strings.)
