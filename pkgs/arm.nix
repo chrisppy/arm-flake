@@ -39,22 +39,10 @@ let
     ps:
     let
       pydvdid = ps.callPackage ./pydvdid.nix { };
-      # Flask-WTF 1.3 needs WTForms 3.3; until nixpkgs has both, it's
-      # marked broken, so use 1.2.2 (ARM itself pins 1.1.1).
+      # nixpkgs marks Flask-WTF 1.3 broken until it has WTForms 3.3.
       flask-wtf =
         if ps.flask-wtf.meta.broken or false then
-          ps.flask-wtf.overridePythonAttrs {
-            version = "1.2.2";
-            src = ps.fetchPypi {
-              pname = "flask_wtf";
-              version = "1.2.2";
-              hash = "sha256-edLuHkNs9XC8y32RZTP6GHV6LxjCkKzP+rG5oLaEZms=";
-            };
-            meta = ps.flask-wtf.meta // {
-              broken = false;
-            };
-            doCheck = false;
-          }
+          ps.callPackage ./flask-wtf.nix { }
         else
           ps.flask-wtf;
     in

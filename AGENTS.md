@@ -10,7 +10,8 @@ SPDX-License-Identifier: MIT
 - `pkgs/arm.nix`: ARM, installed to `share/arm` (its INSTALLPATH), with
   `arm-ui` and `arm-ripper` wrappers
 - `pkgs/handbrake-qsv.nix`: nixpkgs' HandBrake with `--enable-qsv`
-- `pkgs/pydvdid.nix`: a Python dependency missing from nixpkgs
+- `pkgs/pydvdid.nix`: a Python dependency missing from nixpkgs; `pkgs/flask-wtf.nix`:
+  an older Flask-WTF for while nixpkgs marks its own broken
 - `modules/nixos.nix`: `services.arm`
 - `nix/`: flake parts, loaded through devfmt's `mkFlake` and `importTree`
 - `.tack/`: every pin (the flake has no inputs). `pins.toml` is ours;
