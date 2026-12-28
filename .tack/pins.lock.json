@@ -8,9 +8,9 @@
     "type": "github",
     "owner": "red-oxide",
     "repo": "devfmt",
-    "rev": "d269630c424384765cf4116dde85b2ea8ce9aaa8",
-    "narHash": "sha256-NpzRO6i4G89yQxzRXeKpri8Ufv7WaS5W5rJM+c2eloc=",
-    "lastModified": 1798263825,
+    "rev": "3491a8a522674f2c2fcef090115e92ec78f39bba",
+    "narHash": "sha256-JNPb9Ekzb17tUViAr3eH5RhrWaMkKxa792cF7LIy4Xg=",
+    "lastModified": 1798349663,
     "public": true
   },
   "nixpkgs": {
