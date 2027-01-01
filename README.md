@@ -5,6 +5,12 @@ SPDX-License-Identifier: MIT
 
 # arm-flake
 
+> [!IMPORTANT]
+> **Archived.** I replaced ARM with [linedrive](https://github.com/red-oxide/linedrive),
+> my own disc ripper: nothing is ripped until you approve what each title becomes,
+> and it tells TV episodes apart, which ARM couldn't. This flake still builds at
+> its last pins but gets no more updates.
+
 [Automatic Ripping Machine](https://github.com/automatic-ripping-machine/automatic-ripping-machine)
 (ARM) on NixOS, without its container: a package, nixpkgs' HandBrake built with
 Intel Quick Sync Video, and a NixOS module.
