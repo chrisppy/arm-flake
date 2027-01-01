@@ -124,6 +124,12 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     substituteInPlace arm/ui/utils.py \
       --replace-fail 'except subprocess.CalledProcessError as e:' \
                      'except (subprocess.CalledProcessError, OSError) as e:'
+    # Flask-Login dropped the LOGIN_DISABLED setting that ARM's DISABLE_LOGIN
+    # relies on, which left the login on whatever arm.yaml said. Do the same
+    # here, before the pages are imported and take their copy of the decorator.
+    substituteInPlace arm/ui/__init__.py \
+      --replace-fail "app.config['LOGIN_DISABLED'] = cfg.arm_config['DISABLE_LOGIN']" \
+                     "import flask_login; flask_login.login_required = (lambda view: view) if cfg.arm_config['DISABLE_LOGIN'] else flask_login.login_required"
     patchShebangs scripts
   '';
 
